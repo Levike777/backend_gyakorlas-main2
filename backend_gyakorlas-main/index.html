@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Energiaital API Dokumentáció</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+    h1, h2, h3 { color: #2c3e50; }
+    pre { background: #f4f4f4; padding: 10px; border-radius: 5px; overflow-x: auto; }
+    code { background: #f4f4f4; padding: 2px 4px; border-radius: 3px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 10px; margin-bottom: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; }
+    th { background-color: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+<h1>API Dokumentáció – Energiaitalok kezelése</h1>
+<p><strong>Alap URL:</strong> <code>http://localhost:3000</code></p>
+
+<h2>1. GET /</h2>
+<p>Egyszerű tesztvégpont, hogy a szerver működik-e.</p>
+<h3>Kérés</h3>
+<pre>GET /</pre>
+<h3>Válasz</h3>
+<pre>200 OK
+Működik a szerver</pre>
+
+<h2>2. GET /energy-drinks</h2>
+<p>Az összes energiaital lekérése.</p>
+<h3>Kérés</h3>
+<pre>GET /energy-drinks</pre>
+<h3>Válasz</h3>
+<pre>200 OK
+[
+  {
+    "id": 1,
+    "name": "Red Bull",
+    "brand": "Red Bull GmbH",
+    "caffeine": 80,
+    "sugar_free": false,
+    "created_at": "2025-10-01T10:15:00.000Z",
+    "updated_at": "2025-10-01T10:15:00.000Z"
+  },
+  {
+    "id": 2,
+    "name": "Hell Energy",
+    "brand": "Hell",
+    "caffeine": 100,
+    "sugar_free": true,
+    "created_at": "2025-09-30T08:00:00.000Z",
+    "updated_at": "2025-09-30T08:00:00.000Z"
+  }
+]</pre>
+<h3>Hiba</h3>
+<pre>500 Internal Server Error
+{
+  "error": "Szerverhiba történt az energiaitalok lekérdezése közben"
+}</pre>
+
+<h2>3. POST /energy-drinks</h2>
+<p>Új energiaital hozzáadása.</p>
+<h3>Kérés</h3>
+<pre>POST /energy-drinks
+Content-Type: application/json
+
+{
+  "name": "Monster Ultra",
+  "brand": "Monster",
+  "caffeine": 150,
+  "sugar_free": true
+}</pre>
+<h3>Válasz</h3>
+<pre>201 Created
+{
+  "message": "Energiaital sikeresen hozzáadva",
+  "drinkId": 17
+}</pre>
+<h3>Hibák</h3>
+<p><strong>400 Bad Request</strong> – hiányzó mezők vagy hibás adattípus:</p>
+<pre>{
+  "errors": {
+    "name": "A 'name' mező megadása kötelező.",
+    "caffeine": "A 'caffeine' mezőnek szám típusúnak kell lennie."
+  }
+}</pre>
+<p><strong>500 Internal Server Error</strong></p>
+<pre>{
+  "error": "Szerverhiba történt az energiaital mentése közben"
+}</pre>
+
+<h2>4. DELETE /energy-drinks/:id</h2>
+<p>Energiaital törlése azonosító alapján.</p>
+<h3>Kérés</h3>
+<pre>DELETE /energy-drinks/17</pre>
+<h3>Válasz</h3>
+<pre>200 OK
+{
+  "message": "Energiaital sikeresen törölve"
+}</pre>
+<h3>Hibák</h3>
+<p><strong>404 Not Found</strong> – ha nincs ilyen energiaital:</p>
+<pre>{
+  "error": "Energiaital nem található."
+}</pre>
+<p><strong>500 Internal Server Error</strong></p>
+<pre>{
+  "error": "Törlési hiba"
+}</pre>
+
+<h2>5. PUT /energy-drinks/:id</h2>
+<p>Meglévő energiaital adatainak frissítése.</p>
+<h3>Kérés</h3>
+<pre>PUT /energy-drinks/17
+Content-Type: application/json
+
+{
+  "name": "Monster Ultra Gold",
+  "brand": "Monster",
+  "caffeine": 160,
+  "sugar_free": true
+}</pre>
+<h3>Válasz</h3>
+<pre>200 OK
+{
+  "message": "Energiaital sikeresen frissítve"
+}</pre>
+<h3>Hibák</h3>
+<p><strong>400 Bad Request</strong> – hiányzó vagy hibás mezők:</p>
+<pre>{
+  "error": "Hiányzó vagy hibás mezők"
+}</pre>
+<p><strong>404 Not Found</strong> – ha nincs ilyen energiaital:</p>
+<pre>{
+  "error": "Energiaital nem található."
+}</pre>
+<p><strong>500 Internal Server Error</strong></p>
+<pre>{
+  "error": "Szerverhiba történt az energiaital módosítása közben"
+}</pre>
+
+<h2>HTTP Státuszkódok összefoglalója</h2>
+<table>
+  <tr>
+    <th>Kód</th>
+    <th>Jelentés</th>
+    <th>Használat</th>
+  </tr>
+  <tr>
+    <td>200</td>
+    <td>OK</td>
+    <td>Sikeres lekérés, törlés vagy módosítás</td>
+  </tr>
+  <tr>
+    <td>201</td>
+    <td>Created</td>
+    <td>Sikeres létrehozás (POST)</td>
+  </tr>
+  <tr>
+    <td>400</td>
+    <td>Bad Request</td>
+    <td>Hibás vagy hiányzó kérés adatok</td>
+  </tr>
+  <tr>
+    <td>404</td>
+    <td>Not Found</td>
+    <td>Nincs találat (törlés vagy módosítás esetén)</td>
+  </tr>
+  <tr>
+    <td>500</td>
+    <td>Internal Server Error</td>
+    <td>Szerver oldali hiba</td>
+  </tr>
+</table>
+
+</body>
+</html>
